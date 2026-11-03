@@ -1,0 +1,271 @@
+import 'package:flutter/material.dart';
+
+import '../call/student_service.dart';
+import '../forms/frmstudent.dart';
+
+class StudentManagementPage extends StatefulWidget {
+  const StudentManagementPage({super.key});
+
+  @override
+  State<StudentManagementPage> createState() =>
+      _StudentManagementPageState();
+}
+
+class _StudentManagementPageState
+    extends State<StudentManagementPage> {
+  List<Map<String, dynamic>> students = [];
+
+  bool isLoading = true;
+  String errorMessage = '';
+
+  @override
+  void initState() {
+    super.initState();
+    loadStudents();
+  }
+
+  Future<void> loadStudents() async {
+    setState(() {
+      isLoading = true;
+      errorMessage = '';
+    });
+
+    try {
+      final List<Map<String, dynamic>> result =
+          await StudentService.getStudents();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        students = result;
+        isLoading = false;
+      });
+    } catch (error) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        isLoading = false;
+        errorMessage = error
+            .toString()
+            .replaceFirst('Exception: ', '');
+      });
+    }
+  }
+
+  Future<void> openStudentForm() async {
+    final bool? result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return const FrmStudent();
+      },
+    );
+
+    if (result == true) {
+      await loadStudents();
+    }
+  }
+
+  String valueOf(
+    Map<String, dynamic> student,
+    String key,
+  ) {
+    final String value =
+        student[key]?.toString().trim() ?? '';
+
+    return value.isEmpty ? '-' : value;
+  }
+
+  Widget buildContent() {
+    if (isLoading) {
+      return const Center(
+        child: CircularProgressIndicator(),
+      );
+    }
+
+    if (errorMessage.isNotEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment:
+              MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.error_outline,
+              size: 70,
+              color: Colors.red,
+            ),
+            const SizedBox(height: 10),
+            Text(
+              errorMessage,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 15),
+            ElevatedButton.icon(
+              onPressed: loadStudents,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Try Again'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (students.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisAlignment:
+              MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.people_outline,
+              size: 80,
+              color: Colors.grey,
+            ),
+            const SizedBox(height: 15),
+            const Text(
+              'No Student Added Yet',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              "Click 'Add Student' to register a student.",
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton.icon(
+              onPressed: openStudentForm,
+              icon: const Icon(Icons.person_add),
+              label: const Text('Add Student'),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.vertical,
+        child: DataTable(
+          headingRowColor:
+              MaterialStateProperty.all(
+            Colors.indigo.shade50,
+          ),
+          border: TableBorder.all(
+            color: Colors.grey.shade300,
+          ),
+          columns: const [
+            DataColumn(label: Text('ID')),
+            DataColumn(label: Text('Full Name')),
+            DataColumn(label: Text('Department')),
+            DataColumn(label: Text('Email Address')),
+            DataColumn(label: Text('Supervisor')),
+          ],
+          rows: students.map<DataRow>(
+            (Map<String, dynamic> student) {
+              return DataRow(
+                cells: [
+                  DataCell(
+                    Text(valueOf(student, 'id')),
+                  ),
+                  DataCell(
+                    Text(
+                      valueOf(student, 'full_name'),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  DataCell(
+                    Text(
+                      valueOf(student, 'department_name'),
+                    ),
+                  ),
+                  DataCell(
+                    Text(
+                      valueOf(
+                        student,
+                        'email_address',
+                      ),
+                    ),
+                  ),
+                  DataCell(
+                    Text(
+                      '${student['supervisor_title'] ?? ''} ${valueOf(student, 'supervisor_name')}',
+                    ),
+                  ),
+                ],
+              );
+            },
+          ).toList(),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.grey.shade100,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment:
+            CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Student Management',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${students.length} student(s)',
+            style: const TextStyle(
+              color: Colors.grey,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment:
+                MainAxisAlignment.end,
+            children: [
+              OutlinedButton.icon(
+                onPressed:
+                    isLoading ? null : loadStudents,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Refresh'),
+              ),
+              const SizedBox(width: 10),
+              ElevatedButton.icon(
+                onPressed: openStudentForm,
+                icon: const Icon(Icons.person_add),
+                label: const Text('Add Student'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.indigo,
+                  foregroundColor: Colors.white,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Expanded(
+            child: Card(
+              child: SizedBox(
+                width: double.infinity,
+                child: buildContent(),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
