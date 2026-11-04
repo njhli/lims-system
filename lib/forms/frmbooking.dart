@@ -5,7 +5,8 @@ import '../call/instrument_service.dart';
 import '../call/student_service.dart';
 
 class FrmBooking extends StatefulWidget {
-  const FrmBooking({super.key});
+  const FrmBooking({super.key, this.booking});
+  final Map<String, dynamic>? booking;
 
   @override
   State<FrmBooking> createState() => _FrmBookingState();
@@ -37,6 +38,15 @@ class _FrmBookingState extends State<FrmBooking> {
   @override
   void initState() {
     super.initState();
+
+    final existing = widget.booking;
+    if (existing != null) {
+      usageDateController.text = existing['usage_date']?.toString() ?? '';
+      startTimeController.text = existing['start_time']?.toString() ?? '';
+      endTimeController.text = existing['end_time']?.toString() ?? '';
+      selectedStudentId = existing['student_id']?.toString();
+      selectedInstrumentId = existing['instrument_id']?.toString();
+    }
     loadData();
   }
 
@@ -208,8 +218,17 @@ class _FrmBookingState extends State<FrmBooking> {
     });
 
     try {
-      final Map<String, dynamic> result =
-          await BookingService.addBooking(
+      final existing = widget.booking;
+      final result = existing == null
+      ? await BookingService.addBooking(
+        studentId: selectedStudentId!,
+        instrumentId: selectedInstrumentId!,
+        usageDate: usageDateController.text,
+        StartTime: startTimeController.text,
+        EndTime: endTimeController.text,
+      )
+      : await BookingService.updateBooking(
+        bookingId: existing['id']?.toString() ?? '',
         studentId: selectedStudentId!,
         instrumentId: selectedInstrumentId!,
         usageDate: usageDateController.text,

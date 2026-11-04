@@ -66,6 +66,20 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
     }
   }
 
+  Future<void> editBookingForm(Map<String, dynamic> booking) async {
+    final bool? result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return FrmBooking(booking: booking);
+      },
+    );
+
+    if (result == true) {
+      await loadBookings();
+    }
+  }
+
   String getValue(Map<String, dynamic> booking, String key) {
     final String value = booking[key]?.toString().trim() ?? '';
 
@@ -214,6 +228,7 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
             DataColumn(label: Text('End Time')),
             DataColumn(label: Text('Rate / Hour')),
             DataColumn(label: Text('Charge')),
+            DataColumn(label: Text('Actions')),
           ],
           rows: bookings.map<DataRow>((Map<String, dynamic> booking) {
             return DataRow(
@@ -257,6 +272,13 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
                   Text(
                     formatMoney(booking, 'estimated_charge'),
                     style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ),
+                DataCell(
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: Color.fromARGB(255, 157, 181, 63)),
+                    tooltip: 'Edit Booking',
+                    onPressed: () => editBookingForm(booking),
                   ),
                 ),
               ],

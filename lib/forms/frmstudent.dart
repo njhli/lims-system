@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../call/student_service.dart';
 
 class FrmStudent extends StatefulWidget {
-  const FrmStudent({super.key});
+  const FrmStudent({super.key, this.student});
+
+  final Map<String, dynamic>? student;
 
   @override
   State<FrmStudent> createState() => _FrmStudentState();
@@ -31,6 +33,15 @@ class _FrmStudentState extends State<FrmStudent> {
   @override
   void initState() {
     super.initState();
+
+    final existing = widget.student;
+    if (existing != null) {
+      fullNameController.text = existing['full_name']?.toString() ?? '';
+      emailController.text = existing['email_address']?.toString() ?? '';
+      selectedDepartmentId = existing['department_id']?.toString();
+      selectedSupervisorId = existing['supervisor_id']?.toString();
+    }
+
     loadDepartments();
     loadSupervisors();
   }
@@ -63,6 +74,7 @@ class _FrmStudentState extends State<FrmStudent> {
 
       setState(() {
         departments = result;
+        selectedDepartmentId = widget.student?['department_id']?.toString();
         isLoadingDepartments = false;
       });
     } catch (error) {
@@ -105,6 +117,7 @@ class _FrmStudentState extends State<FrmStudent> {
 
       setState(() {
         supervisor = result;
+        selectedSupervisorId = widget.student?['supervisor_id']?.toString();
         isLoadingSupervisors = false;
       });
     } catch (error) {
@@ -131,7 +144,16 @@ class _FrmStudentState extends State<FrmStudent> {
     });
 
     try {
-      final Map<String, dynamic> result = await StudentService.addStudent(
+      final existing = widget.student;
+      final result = existing == null
+      ? await StudentService.addStudent(
+        fullName: fullNameController.text,
+        department: selectedDepartmentId!,
+        emailAddress: emailController.text,
+        supervisor: selectedSupervisorId!,
+      )
+      : await StudentService.updateStudent(
+        studentId: existing['id']?.toString()??'',
         fullName: fullNameController.text,
         department: selectedDepartmentId!,
         emailAddress: emailController.text,
@@ -214,7 +236,8 @@ class _FrmStudentState extends State<FrmStudent> {
                 ),
                 const SizedBox(height: 15),
                 DropdownButtonFormField<String>(
-                  initialValue: selectedDepartmentId,
+                  key: ValueKey('department-$isLoadingDepartments-$selectedDepartmentId',),
+                  initialValue: !isLoadingDepartments && departments.any((item)=> item['id']?.toString() == selectedDepartmentId,) ? selectedDepartmentId : null,
                   decoration: const InputDecoration(
                     labelText: 'Department *',
                     border: OutlineInputBorder(),
@@ -291,7 +314,8 @@ class _FrmStudentState extends State<FrmStudent> {
                 ),
                 const SizedBox(height: 15),
                 DropdownButtonFormField<String>(
-                  initialValue: selectedSupervisorId,
+                  key: ValueKey('supervisor-$isLoadingSupervisors-$selectedSupervisorId'),
+                  initialValue: !isLoadingSupervisors && supervisor.any((item) => item['id']?.toString() == selectedSupervisorId) ? selectedSupervisorId : null,
                   decoration: const InputDecoration(
                     labelText: 'Supervisor *',
                     border: OutlineInputBorder(),

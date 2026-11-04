@@ -69,7 +69,21 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
     }
   }
 
-//generate pdf
+  Future<void> editInstrumentForm(Map<String, dynamic> instrument) async {
+    final bool? result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return FrmInstrument(instrument: instrument);
+      },
+    );
+
+    if (result == true) {
+      await loadInstruments();
+    }
+  }
+
+  //generate pdf
   Future<void> generatePdf() async {
     final pw.Document pdf = pw.Document();
 
@@ -82,16 +96,16 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
           ),
           pw.SizedBox(height: 15),
           pw.TableHelper.fromTextArray(
-             columnWidths: const {
-              0: pw.FlexColumnWidth(0.3), // ID 
+            columnWidths: const {
+              0: pw.FlexColumnWidth(0.3), // ID
               1: pw.FlexColumnWidth(0.8), // Acronym
               2: pw.FlexColumnWidth(3.0), // Nama x
               3: pw.FlexColumnWidth(1.0), // Model
               4: pw.FlexColumnWidth(1.5), // Manufacturer
-            //  5: pw.FlexColumnWidth(1.0), // Svc Contract x
-             // 6: pw.FlexColumnWidth(1.0), // PM Date x
+              //  5: pw.FlexColumnWidth(1.0), // Svc Contract x
+              // 6: pw.FlexColumnWidth(1.0), // PM Date x
               5: pw.FlexColumnWidth(1.0), // Rate
-              },
+            },
             cellStyle: const pw.TextStyle(fontSize: 8),
             headerStyle: const pw.TextStyle(fontSize: 8),
             headers: const [
@@ -100,8 +114,8 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
               'Instrument Full Name',
               'Model',
               'Manufacturer',
-           //   'Svc Contract',
-           //   'PM Date',
+              //   'Svc Contract',
+              //   'PM Date',
               'Rate',
             ],
             data: instruments.map((instrument) {
@@ -111,8 +125,8 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
                 displayValue(instrument, 'instrument_name'),
                 displayValue(instrument, 'model'),
                 displayValue(instrument, 'manufacturer'),
-              //  displayValue(instrument, 'svc_contract'),
-             //   displayValue(instrument, 'pm_date'),
+                //  displayValue(instrument, 'svc_contract'),
+                //   displayValue(instrument, 'pm_date'),
                 displayRate(instrument),
               ];
             }).toList(),
@@ -265,6 +279,7 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
               DataColumn(label: Text('Svc Contract')),
               DataColumn(label: Text('PM Date')),
               DataColumn(label: Text('Rate')),
+              DataColumn(label: Text('action')),
             ],
             rows: instruments.map<DataRow>((Map<String, dynamic> instrument) {
               return DataRow(
@@ -292,6 +307,16 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
                   DataCell(Text(displayValue(instrument, 'svc_contract'))),
                   DataCell(Text(displayValue(instrument, 'pm_date'))),
                   DataCell(Text(displayRate(instrument))),
+                  DataCell(
+                    IconButton(
+                      icon: const Icon(
+                        Icons.edit,
+                        color: Color.fromARGB(255, 157, 181, 63),
+                      ),
+                      tooltip: 'Edit Instrument',
+                      onPressed: () => editInstrumentForm(instrument),
+                    ),
+                  ),
                 ],
               );
             }).toList(),

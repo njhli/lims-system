@@ -191,6 +191,69 @@ class StudentService {
       throw Exception(_cleanError(error));
     }
   }
+
+static Future<Map<String, dynamic>> updateStudent({
+    required String studentId,
+    required String fullName,
+    required String emailAddress,
+    String department = '',
+    String supervisor = '',
+  }) async {
+    try {
+      final http.Response response = await http.post(
+        Uri.parse('$baseUrl/update_student.php'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({
+          'id': studentId.trim(),
+          'full_name': fullName.trim(),
+          'department_id': department.trim(),
+          'email_address': emailAddress.trim(),
+          'supervisor_id': supervisor.trim(),
+        }),
+      );
+
+      final dynamic decodedResponse =
+          jsonDecode(response.body);
+
+      if (decodedResponse is! Map<String, dynamic>) {
+        throw Exception(
+          'Invalid server response.',
+        );
+      }
+
+      if (response.statusCode != 200 ||
+          decodedResponse['success'] != true) {
+        throw Exception(
+          decodedResponse['message']?.toString() ??
+              'Unable to update student.',
+        );
+      }
+
+      return <String, dynamic>{
+        'success': true,
+        'message':
+            decodedResponse['message']?.toString() ??
+                'Student successfully updated.',
+        'id': decodedResponse['id']?.toString() ?? '',
+      };
+    } on FormatException {
+      throw Exception(
+        'Invalid JSON from update_student.php.',
+      );
+    } on http.ClientException catch (error) {
+      throw Exception(
+        'Connection error: ${error.message}',
+      );
+    } catch (error) {
+      throw Exception(
+        _cleanError(error),
+      );
+    }
+  }
+
   static Future<List<Map<String, dynamic>>> getSupervisors() async {
     try {
       final http.Response response = await http.get(

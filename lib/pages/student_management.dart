@@ -70,6 +70,20 @@ class _StudentManagementPageState
     }
   }
 
+  Future<void> editStudentForm(Map<String, dynamic> student) async {
+    final bool? result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return FrmStudent(student: student);
+      },
+    );
+
+    if (result == true) {
+      await loadStudents();
+    }
+  }
+
   String valueOf(
     Map<String, dynamic> student,
     String key,
@@ -166,6 +180,7 @@ class _StudentManagementPageState
             DataColumn(label: Text('Department')),
             DataColumn(label: Text('Email Address')),
             DataColumn(label: Text('Supervisor')),
+            DataColumn(label: Text('Action')),
           ],
           rows: students.map<DataRow>(
             (Map<String, dynamic> student) {
@@ -200,6 +215,13 @@ class _StudentManagementPageState
                       '${student['supervisor_title'] ?? ''} ${valueOf(student, 'supervisor_name')}',
                     ),
                   ),
+                DataCell(
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: Color.fromARGB(255, 157, 181, 63)),
+                    tooltip: 'Edit Student',
+                    onPressed: () => editStudentForm(student),
+                  ),
+                ),
                 ],
               );
             },
