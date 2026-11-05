@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
+import 'dart:html' as html;
 
 import '../call/usage_service.dart';
 
@@ -66,6 +67,131 @@ class _UsageReportPageState extends State<UsageReportPage> {
       });
     }
   }
+Future<void> showReportOptions() async {
+  int selectedMonth = DateTime.now().month;
+  int selectedYear = DateTime.now().year;
+  String selectedType = 'supervisor';
+
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  final selection = await showDialog<Map<String, Object>>(
+    context: context,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          return AlertDialog(
+            title: const Text('Generate Report'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<int>(
+                  value: selectedMonth,
+                  decoration: const InputDecoration(labelText: 'Select Month'),
+                  items: List.generate(
+                    12,
+                    (index) => DropdownMenuItem(
+                      value: index + 1,
+                      child: Text(months[index]),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => selectedMonth = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<int>(
+                  value: selectedYear,
+                  decoration: const InputDecoration(labelText: 'Select Year'),
+                  items: List.generate(
+                    10,
+                    (index) {
+                      final year = DateTime.now().year - index;
+                      return DropdownMenuItem(
+                        value: year,
+                        child: Text('$year'),
+                      );
+                    },
+                  ),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => selectedYear = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: selectedType,
+                  decoration: const InputDecoration(labelText: 'Report Type'),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'department',
+                      child: Text('By Department'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'supervisor',
+                      child: Text('By Supervisor'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => selectedType = value);
+                    }
+                  },
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext, <String, Object>{
+                    'month': selectedMonth,
+                    'year': selectedYear,
+                    'type': selectedType,
+                  });
+                },
+                child: const Text('Generate'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  if (selection == null) return;
+
+  final String endpoint = selection['type'] == 'department'
+      ? 'generate_department_report.php'
+      : 'generate_sv_report.php';
+  final Uri reportUri = Uri.parse(
+    '${UsageService.baseUrl}/$endpoint',
+  ).replace(
+    queryParameters: {
+      'month': selection['month'].toString(),
+      'year': selection['year'].toString(),
+    },
+  );
+  html.window.open(reportUri.toString(), '_blank');
+}
 
   String valueOf(Map<String, dynamic> record, String key) {
     final String value = record[key]?.toString().trim() ?? '';
@@ -195,9 +321,9 @@ class _UsageReportPageState extends State<UsageReportPage> {
                 onPressed:
                     isLoading || errorMessage.isNotEmpty || records.isEmpty
                     ? null
-                    : generatePdf,
+                    : showReportOptions,
                 icon: const Icon(Icons.picture_as_pdf),
-                label: const Text('Generate PDF'),
+                label: const Text('Generate report'),
               ),
             ],
           ),
