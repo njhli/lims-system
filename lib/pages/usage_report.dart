@@ -67,6 +67,7 @@ class _UsageReportPageState extends State<UsageReportPage> {
       });
     }
   }
+
 Future<void> showReportOptions() async {
   int selectedMonth = DateTime.now().month;
   int selectedYear = DateTime.now().year;
@@ -146,6 +147,14 @@ Future<void> showReportOptions() async {
                       value: 'supervisor',
                       child: Text('By Supervisor'),
                     ),
+                    DropdownMenuItem(
+                      value: 'student',
+                      child: Text('By Student'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'instrument',
+                      child: Text('By Instrument'),
+                    ),
                   ],
                   onChanged: (value) {
                     if (value != null) {
@@ -179,9 +188,17 @@ Future<void> showReportOptions() async {
 
   if (selection == null) return;
 
-  final String endpoint = selection['type'] == 'department'
-      ? 'generate_department_report.php'
-      : 'generate_sv_report.php';
+  final String endpoint = switch (selection['type']) {
+    'department' => 'generate_department_report.php',
+    'supervisor' => 'generate_sv_report.php',
+    'student' => 'generate_student_report.php',
+    'instrument' => 'generate_instrument_report.php',
+    _ => throw ArgumentError.value(
+        selection['type'],
+        'type',
+        'Unsupported report type',
+      ),
+  };
   final Uri reportUri = Uri.parse(
     '${UsageService.baseUrl}/$endpoint',
   ).replace(
