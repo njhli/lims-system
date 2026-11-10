@@ -73,34 +73,18 @@ class BookingService {
         bookings.add(
           <String, dynamic>{
             'id': booking['id']?.toString() ?? '',
-            'student_id':
-                booking['student_id']?.toString() ?? '',
-            'student_name':
-                booking['student_name']?.toString() ?? '',
-            'student_email':
-                booking['student_email']?.toString() ?? '',
-            'instrument_id':
-                booking['instrument_id']?.toString() ?? '',
-            'instrument_acronym':
-                booking['instrument_acronym']?.toString() ??
-                    '',
-            'instrument_name':
-                booking['instrument_name']?.toString() ?? '',
-            'usage_date':
-                booking['usage_date']?.toString() ?? '',
-            'start_time':
-                booking['start_time']?.toString() ??
-                    '',
-            'end_time':
-                booking['end_time']?.toString() ??
-                    '',
-            'rate_per_hour':
-                booking['rate_per_hour']?.toString() ??
-                    '0.00',
-            'estimated_charge':
-                booking['estimated_charge']?.toString() ?? '',
-            'created_at':
-                booking['created_at']?.toString() ?? '',
+            'student_id':booking['student_id']?.toString() ?? '',
+            'student_name':booking['student_name']?.toString() ?? '',
+            'student_email':booking['student_email']?.toString() ?? '',
+            'instrument_id':booking['instrument_id']?.toString() ?? '',
+            'instrument_acronym':booking['instrument_acronym']?.toString() ??'',
+            'instrument_name':booking['instrument_name']?.toString() ?? '',
+            'usage_date':booking['usage_date']?.toString() ?? '',
+            'start_time':booking['start_time']?.toString() ??'',
+            'end_time':booking['end_time']?.toString() ??'',
+            'rate_per_hour':booking['rate_per_hour']?.toString() ??'0.00',
+            'estimated_charge':booking['estimated_charge']?.toString() ?? '',
+            'created_at':booking['created_at']?.toString() ?? '',
           },
         );
       }
@@ -284,6 +268,62 @@ class BookingService {
             decodedResponse['rate_per_hour']?.toString() ??
                 '0.00',
       };
+    } on http.ClientException catch (error) {
+      throw Exception(
+        'Connection error: ${error.message}',
+      );
+    } catch (error) {
+      throw Exception(
+        _cleanErrorMessage(error),
+      );
+    }
+  }
+
+  static Future<void> deleteBooking({
+    required String bookingId,
+  }) async {
+    final int? parsedBookingId = int.tryParse(bookingId.trim());
+
+    if (parsedBookingId == null || parsedBookingId <= 0) {
+      throw Exception('A valid booking is required.');
+    }
+
+    try {
+      final http.Response response = await http.post(
+        Uri.parse('$baseUrl/delete_booking.php'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode(<String, int>{
+          'booking_id': parsedBookingId,
+        }),
+      );
+
+      dynamic decodedResponse;
+
+      try {
+        decodedResponse = jsonDecode(response.body);
+      } on FormatException {
+        throw Exception(
+          'Invalid JSON response from delete_booking.php. '
+          'Response: ${response.body}',
+        );
+      }
+
+      if (decodedResponse is! Map<String, dynamic>) {
+        throw Exception(
+          'Invalid response received from the server.',
+        );
+      }
+
+      if (response.statusCode != 200 ||
+          decodedResponse['success'] != true) {
+        throw Exception(
+          decodedResponse['message']?.toString() ??
+              'Unable to delete booking.',
+        );
+      }
     } on http.ClientException catch (error) {
       throw Exception(
         'Connection error: ${error.message}',

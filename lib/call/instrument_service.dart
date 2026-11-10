@@ -215,6 +215,62 @@ class InstrumentService {
     }
   }
 
+  static Future<void> deleteInstrument({
+    required String instrumentId,
+  }) async {
+    final int? parsedinstrumentId = int.tryParse(instrumentId.trim());
+
+    if (parsedinstrumentId == null || parsedinstrumentId <= 0) {
+      throw Exception('A valid instrument is required.');
+    }
+
+    try {
+      final http.Response response = await http.post(
+        Uri.parse('$baseUrl/delete_instrument.php'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode(<String, int>{
+          'instrument_id': parsedinstrumentId,
+        }),
+      );
+
+      dynamic decodedResponse;
+
+      try {
+        decodedResponse = jsonDecode(response.body);
+      } on FormatException {
+        throw Exception(
+          'Invalid JSON response from delete_instrument.php. '
+          'Response: ${response.body}',
+        );
+      }
+
+      if (decodedResponse is! Map<String, dynamic>) {
+        throw Exception(
+          'Invalid response received from the server.',
+        );
+      }
+
+      if (response.statusCode != 200 ||
+          decodedResponse['success'] != true) {
+        throw Exception(
+          decodedResponse['message']?.toString() ??
+              'Unable to delete.',
+        );
+      }
+    } on http.ClientException catch (error) {
+      throw Exception(
+        'Connection error: ${error.message}',
+      );
+    } catch (error) {
+      throw Exception(
+        _cleanErrorMessage(error),
+      );
+    }
+  }
+
   // Buang perkataan "Exception:" daripada mesej error
   static String _cleanErrorMessage(Object error) {
     return error.toString().replaceFirst('Exception: ', '');

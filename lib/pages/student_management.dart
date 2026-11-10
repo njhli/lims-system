@@ -17,6 +17,7 @@ class _StudentManagementPageState
 
   bool isLoading = true;
   String errorMessage = '';
+  String search = '';
 
   @override
   void initState() {
@@ -84,6 +85,45 @@ class _StudentManagementPageState
     }
   }
 
+  Future<void> deleteStudent(Map<String, dynamic> student) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete Student?'),
+        content: Text('Delete information for ${valueOf(student, 'full_name')}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('cancel'),
+          ),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('delete'),),
+        ],
+      ),
+    );
+    if (confirmed !=true) return;
+    try {
+      await StudentService.deleteStudent(studentId: student['id']?.toString()??'',);
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Student deleted.')),
+      );
+
+      await loadStudents();
+    } catch (error){
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Unable to delete student: '
+          '${error.toString().replaceFirst('Exception: ', '')}',
+        ),
+      ),
+    );
+  }}
+
   String valueOf(
     Map<String, dynamic> student,
     String key,
@@ -100,6 +140,12 @@ class _StudentManagementPageState
         child: CircularProgressIndicator(),
       );
     }
+        if (searchstudent.isEmpty) {
+    return const Center(
+    child: Text('No matching found.'),
+   );
+    }
+    
 
     if (errorMessage.isNotEmpty) {
       return Center(
@@ -182,7 +228,7 @@ class _StudentManagementPageState
             DataColumn(label: Text('Supervisor')),
             DataColumn(label: Text('Action')),
           ],
-          rows: students.map<DataRow>(
+          rows: searchstudent.map<DataRow>(
             (Map<String, dynamic> student) {
               return DataRow(
                 cells: [
@@ -216,12 +262,19 @@ class _StudentManagementPageState
                     ),
                   ),
                 DataCell(
+                  Row(mainAxisSize: MainAxisSize.min,
+                  children: [
                   IconButton(
                     icon: const Icon(Icons.edit, color: Color.fromARGB(255, 157, 181, 63)),
-                    tooltip: 'Edit Student',
-                    onPressed: () => editStudentForm(student),
+                    tooltip: 'Edit',
+                    onPressed: () => editStudentForm(student),),
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    tooltip: 'Remove',
+                    onPressed: () => deleteStudent(student),
                   ),
-                ),
+                  ],)
+                  ),
                 ],
               );
             },
@@ -229,6 +282,19 @@ class _StudentManagementPageState
         ),
       ),
     );
+  }
+
+    List<Map<String, dynamic>> get searchstudent{
+    final String query = search.trim().toLowerCase();
+    if (query.isEmpty){
+      return students;
+    }
+    return students.where((student){
+      final String studentName = student['full_name']?.toString().toLowerCase()??'';
+      final String email = student['email_address']?.toString().toLowerCase()??'';
+
+      return studentName.contains(query)||email.contains(query);
+    }).toList();
   }
 
   @override
@@ -241,7 +307,7 @@ class _StudentManagementPageState
             CrossAxisAlignment.start,
         children: [
           const Text(
-            'Student Management',
+            'Student Information',
             style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -276,6 +342,23 @@ class _StudentManagementPageState
                 ),
               ),
             ],
+          ),
+
+          SizedBox(width: 320,child: 
+              TextField(
+              decoration: InputDecoration(
+                hintText: 'search',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: search.isEmpty?null: IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {setState((){search = '';});
+                  },
+                ),
+              ),
+              onChanged: (value) {setState(() {
+                search = value;
+              });},
+            ),
           ),
           const SizedBox(height: 20),
           Expanded(

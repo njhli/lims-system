@@ -3,7 +3,7 @@ import 'pages/home.dart';
 import 'pages/analytical_instrument.dart';
 import 'pages/student_management.dart';
 import 'pages/booking_management.dart';
-import 'pages/usage_report.dart';
+//import 'pages/usage_report.dart';
 import 'pages/supervisor.dart';
 
 class ColumnPage extends StatefulWidget {
@@ -21,7 +21,7 @@ class _ColumnPageState extends State<ColumnPage> {
     AnalyticalManagementPage(),
     StudentManagementPage(),
     BookingManagementPage(),
-    UsageReportPage(),
+   // UsageReportPage(),
     SupervisorManagementPage(),
   ];
 
@@ -30,7 +30,7 @@ class _ColumnPageState extends State<ColumnPage> {
     "Analytical Instrument",
     "Student Management",
     "Instrument Usage",
-    "Usage Report",
+   // "Usage Report",
     "Supervisor",
   ];
 
@@ -118,7 +118,7 @@ class _ColumnPageState extends State<ColumnPage> {
                                 ListTile(
                                   title: const Text('Supervisor Registration'),
                                   selected: currentIndex == 5,
-                                  onTap: () => changePage(5),
+                                  onTap: () => changePage(4),
                                 ),
                               ],
                             ),
@@ -130,13 +130,14 @@ class _ColumnPageState extends State<ColumnPage> {
                           selected: currentIndex == 3,
                           onTap: () => changePage(3),
                         ),
-
+/*
                         ListTile(
                           leading: const Icon(Icons.assessment),
                           title: const Text('Usage Report'),
                           selected: currentIndex == 4,
                           onTap: () => changePage(4),
                         ),
+                        */
                       ],
                     ),
                   ),

@@ -156,6 +156,73 @@ class SupervisorService {
     }
   }
 
+  static Future<void> deleteSupervisor({
+    required String supervisorId,
+  }) async {
+    final int? parsedsupervisorId = int.tryParse(supervisorId.trim());
+
+    if (parsedsupervisorId == null || parsedsupervisorId <= 0) {
+      throw Exception('A valid info is required.');
+    }
+
+    try {
+      final http.Response response = await http.post(
+        Uri.parse('$baseUrl/delete_supervisor.php'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode(<String, int>{
+          'supervisor_id': parsedsupervisorId,
+        }),
+      );
+
+      dynamic decodedResponse;
+
+      try {
+        decodedResponse = jsonDecode(response.body);
+      } on FormatException {
+        throw Exception(
+          'Invalid JSON response from delete_supervisor.php. '
+          'Response: ${response.body}',
+        );
+      }
+
+      if (decodedResponse is! Map<String, dynamic>) {
+        throw Exception(
+          'Invalid response received from the server.',
+        );
+      }
+
+      if (response.statusCode != 200 ||
+          decodedResponse['success'] != true) {
+        throw Exception(
+          decodedResponse['message']?.toString() ??
+              'Unable to delete.',
+        );
+      }
+    } on http.ClientException catch (error) {
+      throw Exception(
+        'Connection error: ${error.message}',
+      );
+    } catch (error) {
+      throw Exception(
+        _cleanErrorMessage(error),
+      );
+    }
+  }
+
+  static String _cleanErrorMessage(
+    Object error,
+  ) {
+    return error
+        .toString()
+        .replaceFirst(
+          'Exception: ',
+          '',
+        );
+  }
+
   static String _cleanError(Object error) {
     return error.toString().replaceFirst('Exception: ', '');
   }

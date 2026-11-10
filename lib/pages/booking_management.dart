@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-
 import '../call/booking_service.dart';
 import '../forms/frmbooking.dart';
+import 'dart:html' as html;
+import '../call/usage_service.dart';
 
 class BookingManagementPage extends StatefulWidget {
   const BookingManagementPage({super.key});
@@ -15,6 +16,7 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
 
   bool isLoading = true;
   String errorMessage = '';
+  String search = '';
 
   @override
   void initState() {
@@ -52,6 +54,20 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
     }
   }
 
+  List<Map<String, dynamic>> get searchbookings{
+    final String query = search.trim().toLowerCase();
+    if (query.isEmpty){
+      return bookings;
+    }
+    return bookings.where((booking){
+      final String studentName = booking['student_name']?.toString().toLowerCase()??'';
+      final String instrumentName = booking['instrument_name']?.toString().toLowerCase()??'';
+      final String instrumentAcronym = booking['instrument_acronym']?.toString().toLowerCase()??'';
+
+      return studentName.contains(query)||instrumentName.contains(query)||instrumentAcronym.contains(query);
+    }).toList();
+  }
+
   Future<void> openBookingForm() async {
     final bool? result = await showDialog<bool>(
       context: context,
@@ -79,6 +95,197 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
       await loadBookings();
     }
   }
+
+  Future<void> deleteBooking(Map<String, dynamic> booking) async {
+  final bool? confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Delete Booking?'),
+      content: Text(
+        'Delete the booking for ${getValue(booking, 'student_name')}?',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(false),
+          child: const Text('Cancel'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('Delete'),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmed != true) return;
+
+  try {
+    await BookingService.deleteBooking(
+      bookingId: booking['id']?.toString() ?? '',
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Booking deleted.')),
+    );
+
+    await loadBookings();
+  } catch (error) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Unable to delete booking: '
+          '${error.toString().replaceFirst('Exception: ', '')}',
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> showReportOptions() async {
+  int selectedMonth = DateTime.now().month;
+  int selectedYear = DateTime.now().year;
+  String selectedType = 'supervisor';
+
+  const months = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  final selection = await showDialog<Map<String, Object>>(
+    context: context,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          return AlertDialog(
+            title: const Text('Generate Report'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<int>(
+                  value: selectedMonth,
+                  decoration: const InputDecoration(labelText: 'Select Month'),
+                  items: List.generate(
+                    12,
+                    (index) => DropdownMenuItem(
+                      value: index + 1,
+                      child: Text(months[index]),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => selectedMonth = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<int>(
+                  value: selectedYear,
+                  decoration: const InputDecoration(labelText: 'Select Year'),
+                  items: List.generate(
+                    10,
+                    (index) {
+                      final year = DateTime.now().year - index;
+                      return DropdownMenuItem(
+                        value: year,
+                        child: Text('$year'),
+                      );
+                    },
+                  ),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => selectedYear = value);
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                DropdownButtonFormField<String>(
+                  value: selectedType,
+                  decoration: const InputDecoration(labelText: 'Report Type'),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'department',
+                      child: Text('By Department'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'supervisor',
+                      child: Text('By Supervisor'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'student',
+                      child: Text('By Student'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'instrument',
+                      child: Text('By Instrument'),
+                    ),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setDialogState(() => selectedType = value);
+                    }
+                  },
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancel'),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext, <String, Object>{
+                    'month': selectedMonth,
+                    'year': selectedYear,
+                    'type': selectedType,
+                  });
+                },
+                child: const Text('Generate'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  if (selection == null) return;
+
+  final String endpoint = switch (selection['type']) {
+    'department' => 'generate_department_report.php',
+    'supervisor' => 'generate_sv_report.php',
+    'student' => 'generate_student_report.php',
+    'instrument' => 'generate_instrument_report.php',
+    _ => throw ArgumentError.value(
+        selection['type'],
+        'type',
+        'Unsupported report type',
+      ),
+  };
+  final Uri reportUri = Uri.parse(
+    '${UsageService.baseUrl}/$endpoint',
+  ).replace(
+    queryParameters: {
+      'month': selection['month'].toString(),
+      'year': selection['year'].toString(),
+    },
+  );
+  html.window.open(reportUri.toString(), '_blank');
+}
 
   String getValue(Map<String, dynamic> booking, String key) {
     final String value = booking[key]?.toString().trim() ?? '';
@@ -204,7 +411,7 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
     );
   }
 
-  Widget buildBookingTable() {
+  Widget buildBookingTable(List<Map<String, dynamic>>displayedbookings) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: SingleChildScrollView(
@@ -230,7 +437,7 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
             DataColumn(label: Text('Charge')),
             DataColumn(label: Text('Actions')),
           ],
-          rows: bookings.map<DataRow>((Map<String, dynamic> booking) {
+          rows: displayedbookings.map<DataRow>((Map<String, dynamic> booking) {
             return DataRow(
               cells: [
                 DataCell(Text(getValue(booking, 'id'))),
@@ -275,12 +482,19 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
                   ),
                 ),
                 DataCell(
+                  Row(mainAxisSize: MainAxisSize.min,
+                  children: [
                   IconButton(
                     icon: const Icon(Icons.edit, color: Color.fromARGB(255, 157, 181, 63)),
-                    tooltip: 'Edit Booking',
-                    onPressed: () => editBookingForm(booking),
+                    tooltip: 'Edit',
+                    onPressed: () => editBookingForm(booking),),
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    tooltip: 'Remove',
+                    onPressed: () => deleteBooking(booking),
                   ),
-                ),
+                  ],)
+                  ),
               ],
             );
           }).toList(),
@@ -294,6 +508,12 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
       return buildLoadingState();
     }
 
+    if (searchbookings.isEmpty) {
+  return const Center(
+    child: Text('No matching bookings found.'),
+  );
+}
+
     if (errorMessage.isNotEmpty) {
       return buildErrorState();
     }
@@ -302,7 +522,7 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
       return buildEmptyState();
     }
 
-    return buildBookingTable();
+    return buildBookingTable(searchbookings);
   }
 
   @override
@@ -328,6 +548,7 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
           const SizedBox(height: 20),
 
           Row(
+
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               OutlinedButton.icon(
@@ -337,7 +558,13 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
               ),
 
               const SizedBox(width: 10),
+                OutlinedButton.icon(
+                onPressed: showReportOptions,
+                icon: const Icon(Icons.picture_as_pdf),
+                label: const Text('Generate Report'),
+              ),
 
+              const SizedBox(width: 10),
               ElevatedButton.icon(
                 onPressed: openBookingForm,
                 icon: const Icon(Icons.add),
@@ -348,6 +575,23 @@ class _BookingManagementPageState extends State<BookingManagementPage> {
                 ),
               ),
             ],
+          ),
+
+            SizedBox(width: 320,child: 
+              TextField(
+              decoration: InputDecoration(
+                hintText: 'search',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: search.isEmpty?null: IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {setState((){search = '';});
+                  },
+                ),
+              ),
+              onChanged: (value) {setState(() {
+                search = value;
+              });},
+            ),
           ),
 
           const SizedBox(height: 20),

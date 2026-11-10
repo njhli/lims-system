@@ -41,27 +41,11 @@ if (!is_array($data)) {
     exit();
 }
 
-$studentId = isset($data["student_id"])
-    ? intval($data["student_id"])
-    : 0;
-
-$instrumentId = isset($data["instrument_id"])
-    ? intval($data["instrument_id"])
-    : 0;
-
-$usageDate = isset($data["usage_date"])
-    ? trim($data["usage_date"])
-    : "";
-
-$StartTime =
-    isset($data["start_time"])
-        ? trim($data["start_time"])
-        : "";
-
-$EndTime =
-    isset($data["end_time"])
-        ? trim($data["end_time"])
-        : "";
+$studentId = isset($data["student_id"])? intval($data["student_id"]): 0;
+$instrumentId = isset($data["instrument_id"])? intval($data["instrument_id"]): 0;
+$usageDate = isset($data["usage_date"])? trim($data["usage_date"]): "";
+$StartTime =isset($data["start_time"])? trim($data["start_time"]): "";
+$EndTime =isset($data["end_time"])? trim($data["end_time"]): "";
 
 if (
     $studentId <= 0 ||
@@ -208,62 +192,6 @@ $instrumentStatement->close();
 $durationHours =
     ($endDateTime->getTimestamp() - $startDateTime->getTimestamp()) / 3600;
 $charges = $durationHours * $rate;
-
-$conflictSql = "
-    SELECT id
-    FROM instrument_usage
-    WHERE instrument_id = ?
-      AND usage_date = ?
-      AND start_time < ?
-      AND end_time > ?
-      AND charges IS NOT NULL
-";
-
-$conflictStatement = $conn->prepare(
-    $conflictSql
-);
-
-if ($conflictStatement === false) {
-    http_response_code(500);
-
-    echo json_encode(
-        array(
-            "success" => false,
-            "message" => "Unable to check instrument_usage availability"
-        )
-    );
-
-    $conn->close();
-    exit();
-}
-
-$conflictStatement->bind_param(
-    "isss",
-    $instrumentId,
-    $usageDate,
-    $EndTime,
-    $StartTime
-);
-
-$conflictStatement->execute();
-$conflictStatement->store_result();
-
-if ($conflictStatement->num_rows > 0) {
-    http_response_code(409);
-
-    echo json_encode(
-        array(
-            "success" => false,
-            "message" => "This instrument is already booked during the selected time"
-        )
-    );
-
-    $conflictStatement->close();
-    $conn->close();
-    exit();
-}
-
-$conflictStatement->close();
 
 $sql = "
     INSERT INTO instrument_usage (

@@ -18,6 +18,7 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
 
   bool isLoading = true;
   String errorMessage = '';
+  String search = '';
 
   @override
   void initState() {
@@ -83,7 +84,60 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
     }
   }
 
+  Future<void> deleteInstrument(Map<String, dynamic> instrument) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete instrument?'),
+        content: Text('Delete information for ${displayValue(instrument, 'instrument_name')}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('cancel'),
+          ),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('delete'),),
+        ],
+      ),
+    );
+    if (confirmed !=true) return;
+    try {
+      await InstrumentService.deleteInstrument(instrumentId: instrument['id']?.toString()??'',);
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('instrument deleted.')),
+      );
+
+      await loadInstruments();
+    } catch (error){
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Unable to delete instrument: '
+          '${error.toString().replaceFirst('Exception: ', '')}',
+        ),
+      ),
+    );
+  }}
+
+    List<Map<String, dynamic>> get searchinstrument{
+    final String query = search.trim().toLowerCase();
+    if (query.isEmpty){
+      return instruments;
+    }
+    return instruments.where((instrument){
+      final String instrumentName = instrument['instrument_name']?.toString().toLowerCase()??'';
+      final String instrumentAcronym = instrument['acronym']?.toString().toLowerCase()??'';
+
+      return instrumentName.contains(query)||instrumentAcronym.contains(query);
+    }).toList();
+  }
+
   //generate pdf
+  /*
   Future<void> generatePdf() async {
     final pw.Document pdf = pw.Document();
 
@@ -136,7 +190,7 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
     );
 
     await Printing.layoutPdf(onLayout: (format) => pdf.save());
-  }
+  } */
 
   String displayValue(Map<String, dynamic> instrument, String key) {
     final dynamic value = instrument[key];
@@ -253,7 +307,9 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
     );
   }
 
-  Widget buildInstrumentTable() {
+  Widget buildInstrumentTable(
+    List<Map<String, dynamic>> displayInstruments,
+  ) {
     return Scrollbar(
       thumbVisibility: true,
       child: SingleChildScrollView(
@@ -281,7 +337,7 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
               DataColumn(label: Text('Rate')),
               DataColumn(label: Text('action')),
             ],
-            rows: instruments.map<DataRow>((Map<String, dynamic> instrument) {
+            rows: displayInstruments.map<DataRow>((Map<String, dynamic> instrument) {
               return DataRow(
                 cells: [
                   DataCell(Text(displayValue(instrument, 'id'))),
@@ -307,15 +363,19 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
                   DataCell(Text(displayValue(instrument, 'svc_contract'))),
                   DataCell(Text(displayValue(instrument, 'pm_date'))),
                   DataCell(Text(displayRate(instrument))),
-                  DataCell(
-                    IconButton(
-                      icon: const Icon(
-                        Icons.edit,
-                        color: Color.fromARGB(255, 157, 181, 63),
-                      ),
-                      tooltip: 'Edit Instrument',
-                      onPressed: () => editInstrumentForm(instrument),
-                    ),
+                DataCell(
+                  Row(mainAxisSize: MainAxisSize.min,
+                  children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: Color.fromARGB(255, 157, 181, 63)),
+                    tooltip: 'Edit',
+                    onPressed: () => editInstrumentForm(instrument),),
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    tooltip: 'Remove',
+                    onPressed: () => deleteInstrument(instrument),
+                  ),
+                  ],)
                   ),
                 ],
               );
@@ -330,7 +390,11 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
     if (isLoading) {
       return buildLoadingState();
     }
-
+    if (searchinstrument.isEmpty) {
+  return const Center(
+    child: Text('No matching found.'),
+  );
+}
     if (errorMessage.isNotEmpty) {
       return buildErrorState();
     }
@@ -339,7 +403,7 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
       return buildEmptyState();
     }
 
-    return buildInstrumentTable();
+    return buildInstrumentTable(searchinstrument);
   }
 
   @override
@@ -351,7 +415,7 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'List of analytical instruments subjected to backcharging',
+            'List of analytical instruments',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -368,6 +432,7 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Refresh'),
               ),
+              /*
               const SizedBox(width: 10),
               ElevatedButton.icon(
                 onPressed: instruments.isEmpty ? null : generatePdf,
@@ -378,6 +443,7 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
                   foregroundColor: Colors.white,
                 ),
               ),
+              */
               const SizedBox(width: 10),
               ElevatedButton.icon(
                 onPressed: openAddInstrumentForm,
@@ -389,6 +455,23 @@ class _AnalyticalManagementPageState extends State<AnalyticalManagementPage> {
                 ),
               ),
             ],
+          ),
+
+            SizedBox(width: 320,child: 
+              TextField(
+              decoration: InputDecoration(
+                hintText: 'search',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: search.isEmpty?null: IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {setState((){search = '';});
+                  },
+                ),
+              ),
+              onChanged: (value) {setState(() {
+                search = value;
+              });},
+            ),
           ),
           const SizedBox(height: 20),
           Expanded(

@@ -16,6 +16,7 @@ class _SupervisorManagementPageState extends State<SupervisorManagementPage> {
 
   bool isLoading = true;
   String errorMessage = '';
+  String search = '';
 
   @override
   void initState() {
@@ -81,6 +82,58 @@ class _SupervisorManagementPageState extends State<SupervisorManagementPage> {
     }
   }
 
+  Future<void> deleteSupervisor(Map<String, dynamic> supervisor) async {
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete supervisor?'),
+        content: Text('Delete information for ${supervisor['title'] ?? ''} ${valueOf(supervisor, 'supervisor_name')}?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('cancel'),
+          ),
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(true),
+          child: const Text('delete'),),
+        ],
+      ),
+    );
+    if (confirmed !=true) return;
+    try {
+      await SupervisorService.deleteSupervisor(supervisorId: supervisor['id']?.toString()??'',);
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Supervisor deleted.')),
+      );
+
+      await loadSupervisors();
+    } catch (error){
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Unable to delete supervisor: '
+          '${error.toString().replaceFirst('Exception: ', '')}',
+        ),
+      ),
+    );
+  }}
+
+    List<Map<String, dynamic>> get searchsupervisor{
+    final String query = search.trim().toLowerCase();
+    if (query.isEmpty){
+      return supervisors;
+    }
+    return supervisors.where((supervisor){
+      final String title = supervisor['title']?.toString().toLowerCase()??'';
+      final String supervisorName = supervisor['supervisor_name']?.toString().toLowerCase()??'';
+
+      return title.contains(query)||supervisorName.contains(query);
+    }).toList();
+  }
+
   String valueOf(Map<String, dynamic> supervisor, String key) {
     final String value = supervisor[key]?.toString().trim() ?? '';
 
@@ -91,6 +144,11 @@ class _SupervisorManagementPageState extends State<SupervisorManagementPage> {
     if (isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
+  if (searchsupervisor.isEmpty) {
+  return const Center(
+    child: Text('No matching found.'),
+  );
+}
 
     if (errorMessage.isNotEmpty) {
       return Center(
@@ -148,19 +206,26 @@ class _SupervisorManagementPageState extends State<SupervisorManagementPage> {
             DataColumn(label: Text('Department')),
             DataColumn(label: Text('action')),
           ],
-          rows: supervisors.map<DataRow>((Map<String, dynamic> supervisor) {
+          rows: searchsupervisor.map<DataRow>((Map<String, dynamic> supervisor) {
             return DataRow(
               cells: [
                 DataCell(Text(valueOf(supervisor, 'id'))),
                 DataCell(Text('${supervisor['title'] ?? ''} ${valueOf(supervisor, 'supervisor_name')}')),
                 DataCell(Text(valueOf(supervisor, 'department_name'))),
                 DataCell(
+                  Row(mainAxisSize: MainAxisSize.min,
+                  children: [
                   IconButton(
                     icon: const Icon(Icons.edit, color: Color.fromARGB(255, 157, 181, 63)),
-                    tooltip: 'Edit Supervisor',
-                    onPressed: () => editSupervisorForm(supervisor),
+                    tooltip: 'Edit',
+                    onPressed: () => editSupervisorForm(supervisor),),
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    tooltip: 'Remove',
+                    onPressed: () => deleteSupervisor(supervisor),
                   ),
-                ),
+                  ],)
+                  ),
               ],
             );
           }).toList(),
@@ -178,7 +243,7 @@ class _SupervisorManagementPageState extends State<SupervisorManagementPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'Supervisor Management',
+            'Supervisor Information',
             style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -206,6 +271,22 @@ class _SupervisorManagementPageState extends State<SupervisorManagementPage> {
                 ),
               ),
             ],
+          ),
+                      SizedBox(width: 320,child: 
+              TextField(
+              decoration: InputDecoration(
+                hintText: 'search',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: search.isEmpty?null: IconButton(
+                  icon: const Icon(Icons.clear),
+                  onPressed: () {setState((){search = '';});
+                  },
+                ),
+              ),
+              onChanged: (value) {setState(() {
+                search = value;
+              });},
+            ),
           ),
           const SizedBox(height: 20),
           Expanded(

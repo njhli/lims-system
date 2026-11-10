@@ -254,6 +254,73 @@ static Future<Map<String, dynamic>> updateStudent({
     }
   }
 
+  static Future<void> deleteStudent({
+    required String studentId,
+  }) async {
+    final int? parsedstudentId = int.tryParse(studentId.trim());
+
+    if (parsedstudentId == null || parsedstudentId <= 0) {
+      throw Exception('A valid student is required.');
+    }
+
+    try {
+      final http.Response response = await http.post(
+        Uri.parse('$baseUrl/delete_student.php'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode(<String, int>{
+          'student_id': parsedstudentId,
+        }),
+      );
+
+      dynamic decodedResponse;
+
+      try {
+        decodedResponse = jsonDecode(response.body);
+      } on FormatException {
+        throw Exception(
+          'Invalid JSON response from delete_student.php. '
+          'Response: ${response.body}',
+        );
+      }
+
+      if (decodedResponse is! Map<String, dynamic>) {
+        throw Exception(
+          'Invalid response received from the server.',
+        );
+      }
+
+      if (response.statusCode != 200 ||
+          decodedResponse['success'] != true) {
+        throw Exception(
+          decodedResponse['message']?.toString() ??
+              'Unable to delete.',
+        );
+      }
+    } on http.ClientException catch (error) {
+      throw Exception(
+        'Connection error: ${error.message}',
+      );
+    } catch (error) {
+      throw Exception(
+        _cleanErrorMessage(error),
+      );
+    }
+  }
+
+  static String _cleanErrorMessage(
+    Object error,
+  ) {
+    return error
+        .toString()
+        .replaceFirst(
+          'Exception: ',
+          '',
+        );
+  }
+
   static Future<List<Map<String, dynamic>>> getSupervisors() async {
     try {
       final http.Response response = await http.get(
