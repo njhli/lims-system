@@ -42,14 +42,48 @@ if (!is_array($data)) {
 }
 
 $studentId = isset($data["student_id"])? intval($data["student_id"]): 0;
-$instrumentId = isset($data["instrument_id"])? intval($data["instrument_id"]): 0;
+$rawInstrumentIds = $data["instrument_ids"] ?? (
+    isset($data["instrument_id"]) ? array($data["instrument_id"]) : null
+);
 $usageDate = isset($data["usage_date"])? trim($data["usage_date"]): "";
 $StartTime =isset($data["start_time"])? trim($data["start_time"]): "";
 $EndTime =isset($data["end_time"])? trim($data["end_time"]): "";
 
+$instrumentIds = array();
+
+if (is_array($rawInstrumentIds)) {
+    foreach ($rawInstrumentIds as $value) {
+        if (!is_string($value) && !is_int($value)) {
+            http_response_code(400);
+            echo json_encode(array(
+                "success" => false,
+                "message" => "Invalid instrument ID"
+            ));
+            $conn->close();
+            exit();
+        }
+
+        $instrumentId = filter_var($value, FILTER_VALIDATE_INT);
+
+        if ($instrumentId === false || $instrumentId <= 0) {
+            http_response_code(400);
+            echo json_encode(array(
+                "success" => false,
+                "message" => "Invalid instrument ID"
+            ));
+            $conn->close();
+            exit();
+        }
+
+        if (!in_array($instrumentId, $instrumentIds, true)) {
+            $instrumentIds[] = $instrumentId;
+        }
+    }
+}
+
 if (
     $studentId <= 0 ||
-    $instrumentId <= 0 ||
+    count($instrumentIds) === 0 ||
     $usageDate === "" ||
     $StartTime === "" ||
     $EndTime === ""
@@ -159,39 +193,8 @@ if ($instrumentStatement === false) {
     exit();
 }
 
-$instrumentStatement->bind_param(
-    "i",
-    $instrumentId
-);
-
-$instrumentStatement->execute();
-
-$instrumentResult =
-    $instrumentStatement->get_result();
-
-if ($instrumentResult->num_rows === 0) {
-    http_response_code(404);
-
-    echo json_encode(
-        array(
-            "success" => false,
-            "message" => "Instrument was not found"
-        )
-    );
-
-    $instrumentStatement->close();
-    $conn->close();
-    exit();
-}
-
-$instrument = $instrumentResult->fetch_assoc();
-
-$rate = floatval($instrument["rate"]);
-$instrumentStatement->close();
-
 $durationHours =
     ($endDateTime->getTimestamp() - $startDateTime->getTimestamp()) / 3600;
-$charges = $durationHours * $rate;
 
 $sql = "
     INSERT INTO instrument_usage (
@@ -220,38 +223,97 @@ if ($statement === false) {
     exit();
 }
 
+$lookupInstrumentId = 0;
+$instrumentRate = null;
+$instrumentStatement->bind_param("i", $lookupInstrumentId);
+$instrumentStatement->bind_result($instrumentRate);
+
+$insertStudentId = $studentId;
+$insertInstrumentId = 0;
+$insertUsageDate = $usageDate;
+$insertStartTime = $StartTime;
+$insertEndTime = $EndTime;
+$charges = 0.0;
 $statement->bind_param(
     "iisssd",
-    $studentId,
-    $instrumentId,
-    $usageDate,
-    $StartTime,
-    $EndTime,
+    $insertStudentId,
+    $insertInstrumentId,
+    $insertUsageDate,
+    $insertStartTime,
+    $insertEndTime,
     $charges
 );
-if ($statement->execute()) {
-    http_response_code(200);
-    echo json_encode(
-        array(
-            "success" => true,
-            "message" => "Booking successfully added",
-            "id" => $conn->insert_id,
-            "start_time" => $StartTime,
-            "end_time" => $EndTime,
-            "charges" => number_format($charges, 2, ".", "")
-        ),
-        JSON_UNESCAPED_UNICODE
-    );
-} else {
-    http_response_code(500);
-    echo json_encode(
-        array(
+
+$bookingIds = array();
+$conn->begin_transaction();
+
+foreach ($instrumentIds as $instrumentId) {
+    $lookupInstrumentId = $instrumentId;
+
+    if (!$instrumentStatement->execute()) {
+        $conn->rollback();
+        http_response_code(500);
+        echo json_encode(array(
             "success" => false,
-            "message" => "Failed to save instrument_usage: " . $statement->error
-        )
-    );
+            "message" => "Unable to validate instrument"
+        ));
+        $instrumentStatement->close();
+        $statement->close();
+        $conn->close();
+        exit();
+    }
+
+    $instrumentStatement->store_result();
+
+    if ($instrumentStatement->num_rows === 0) {
+        $conn->rollback();
+        http_response_code(404);
+        echo json_encode(array(
+            "success" => false,
+            "message" => "An instrument was not found"
+        ));
+        $instrumentStatement->free_result();
+        $instrumentStatement->close();
+        $statement->close();
+        $conn->close();
+        exit();
+    }
+
+    $instrumentStatement->fetch();
+    $charges = $durationHours * floatval($instrumentRate);
+    $instrumentStatement->free_result();
+
+    $insertInstrumentId = $instrumentId;
+
+    if (!$statement->execute()) {
+        $conn->rollback();
+        http_response_code(500);
+        echo json_encode(array(
+            "success" => false,
+            "message" => "Failed to save bookings"
+        ));
+        $instrumentStatement->close();
+        $statement->close();
+        $conn->close();
+        exit();
+    }
+
+    $bookingIds[] = $conn->insert_id;
 }
 
+$conn->commit();
+
+http_response_code(200);
+echo json_encode(
+    array(
+        "success" => true,
+        "message" => "Bookings successfully added",
+        "ids" => $bookingIds
+    ),
+    JSON_UNESCAPED_UNICODE
+);
+
+$instrumentStatement->close();
 $statement->close();
 $conn->close();
 

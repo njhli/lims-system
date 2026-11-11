@@ -44,6 +44,8 @@ $studentId = isset($data["student_id"])
     ? intval($data["student_id"])
     : 0;
 
+$id = isset($data["booking_id"])?intval($data["booking_id"]):0;
+
 $instrumentId = isset($data["instrument_id"])
     ? intval($data["instrument_id"])
     : 0;
@@ -94,13 +96,13 @@ if ($checkStatement === false) {
 }
 
 $checkStatement->bind_param(
-    "ssssss",
-    $id,
+    "iisssi",
     $studentId,
     $instrumentId,
     $usageDate,
     $StartTime,
-    $EndTime
+    $EndTime,
+    $id
 );
 
 if ($checkStatement->execute()) {

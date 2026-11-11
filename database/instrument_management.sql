@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.1
+-- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 05, 2026 at 08:44 AM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.0.30
+-- Generation Time: Nov 11, 2026 at 08:04 AM
+-- Server version: 10.11.16-MariaDB
+-- PHP Version: 8.5.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -49,7 +49,13 @@ INSERT INTO `analytical_instrument` (`id`, `acronym`, `instrument_name`, `model`
 (6, 'FESEM', 'Field-Emission Scanning Electron Microscope', 'Quanta400F', 'FEI', '', NULL, 50.00, '2026-10-19 07:39:14'),
 (7, 'TGA1', 'Thermogravimetric Analyzer / Differential Scanning Calorimetry', 'TGA-DSC1', 'Metler Toledo', '', NULL, 30.00, '2026-10-29 08:55:35'),
 (8, 'TGA2', 'Thermogravimetric Analyzer / Differential Scanning Calorimetry', 'STA6000', 'Perkin Elmer', '', NULL, 30.00, '2026-10-30 06:47:50'),
-(9, 'UV-Vis', 'UV-Vis Spectrometer', 'Lamda 35', 'Perkin Elmer', '', '0000-00-00', 20.00, '2026-11-04 03:03:22');
+(9, 'UV-Vis', 'UV-Vis Spectrometer', 'Lamda 35', 'Perkin Elmer', '', '0000-00-00', 20.00, '2026-11-04 03:03:22'),
+(11, 'XRD', 'Powder X-ray Diffraction System', 'X\'pert Powder Pro', 'PANalytical', '', NULL, 30.00, '2026-11-11 03:26:15'),
+(12, 'Zetasizer', 'Nano-Particle Analyzer', 'Nano zs', 'Malvern', '', NULL, 20.00, '2026-11-11 03:26:56'),
+(13, 'GCMS', 'Gas chromatography–mass spectrometry', 'Clarus 680', 'Perkin Elmer', '', NULL, 30.00, '2026-11-11 03:27:32'),
+(14, 'HPLC', 'High Performance Liquid Chromatography', 'Infinity 2600', 'Agilent', '', NULL, 20.00, '2026-11-11 03:28:04'),
+(15, 'DMA', 'Dynamic Mechanical Analyzer', 'DMA8000', 'Perkin Elmer', '', NULL, 20.00, '2026-11-11 03:29:05'),
+(16, 'DSC', 'Differential Scanning Calorimeter', 'Q2000', 'TA Instrument', '', NULL, 35.00, '2026-11-11 03:29:46');
 
 -- --------------------------------------------------------
 
@@ -68,7 +74,7 @@ CREATE TABLE `department` (
 
 INSERT INTO `department` (`id`, `department`) VALUES
 (1, 'Chemical Engineering'),
-(2, 'MEchanical Engineering'),
+(2, 'Mechanical Engineering'),
 (3, 'Electrical & Electronics Eng.'),
 (4, 'Civil Engineering'),
 (5, 'Foundation Engineering'),
@@ -79,7 +85,8 @@ INSERT INTO `department` (`id`, `department`) VALUES
 (10, 'Applied Mathematics'),
 (11, 'Foundation Science'),
 (12, 'Env & Geographical Science'),
-(13, 'External');
+(13, 'External'),
+(14, 'Faculty of Science and Engineering - Technical');
 
 -- --------------------------------------------------------
 
@@ -105,7 +112,6 @@ CREATE TABLE `instrument_usage` (
 
 INSERT INTO `instrument_usage` (`id`, `student_id`, `instrument_id`, `usage_date`, `start_time`, `end_time`, `charges`, `created_at`, `duration`) VALUES
 (5, 12, 8, '2026-11-02', '11:20:00', '15:20:00', 120.00, '2026-11-02 03:24:51', 4.00),
-(6, 13, 5, '2026-11-04', '09:56:00', '16:56:00', 210.00, '2026-11-03 23:56:27', 7.00),
 (7, 14, 6, '2026-11-04', '14:57:00', '19:57:00', 250.00, '2026-11-03 23:57:36', 5.00),
 (8, 15, 9, '2026-11-04', '15:10:00', '22:10:00', 140.00, '2026-11-04 07:10:51', NULL),
 (9, 18, 8, '2026-11-05', '15:13:00', '21:13:00', 180.00, '2026-11-04 07:13:55', NULL),
@@ -115,7 +121,14 @@ INSERT INTO `instrument_usage` (`id`, `student_id`, `instrument_id`, `usage_date
 (13, 12, 7, '2026-11-05', '10:58:00', '14:58:00', 120.00, '2026-11-05 06:58:43', NULL),
 (14, 25, 9, '2026-11-05', '09:04:00', '15:04:00', 120.00, '2026-11-05 07:04:17', NULL),
 (15, 24, 6, '2026-11-10', '15:04:00', '20:04:00', 250.00, '2026-11-05 07:04:48', NULL),
-(16, 23, 7, '2026-11-08', '09:05:00', '15:05:00', 180.00, '2026-11-05 07:05:30', NULL);
+(16, 23, 7, '2026-11-08', '09:05:00', '15:05:00', 180.00, '2026-11-05 07:05:30', NULL),
+(17, 26, 5, '2026-12-16', '10:46:00', '17:46:00', 210.00, '2026-11-06 02:47:02', NULL),
+(18, 12, 6, '2026-11-10', '11:47:00', '17:47:00', 300.00, '2026-11-10 03:47:12', NULL),
+(19, 18, 6, '2026-11-10', '11:47:00', '17:47:00', 300.00, '2026-11-10 03:47:28', NULL),
+(20, 12, 7, '2026-11-16', '14:26:00', '21:26:00', 210.00, '2026-11-11 06:27:00', NULL),
+(21, 12, 8, '2026-11-16', '14:26:00', '21:26:00', 210.00, '2026-11-11 06:27:01', NULL),
+(22, 12, 11, '2026-11-16', '14:26:00', '21:26:00', 210.00, '2026-11-11 06:27:01', NULL),
+(23, 12, 5, '2026-11-16', '14:26:00', '21:26:00', 210.00, '2026-11-11 06:27:01', NULL);
 
 -- --------------------------------------------------------
 
@@ -138,7 +151,6 @@ CREATE TABLE `student` (
 
 INSERT INTO `student` (`id`, `full_name`, `department_id`, `email_address`, `created_at`, `supervisor_id`) VALUES
 (12, 'najihah', 9, 'najihah@gmail.com', '2026-11-02 02:07:28', 1),
-(13, 'kamal', 4, 'kamal@test.com', '2026-11-03 02:24:33', 1),
 (14, 'najwa', 12, 'najwa@test.com', '2026-11-03 02:38:36', 1),
 (15, 'Zarif', 5, 'zarif@test.com', '2026-11-03 03:16:25', 3),
 (16, 'Farah', 8, 'farah@test.com', '2026-11-03 03:23:38', 3),
@@ -150,7 +162,8 @@ INSERT INTO `student` (`id`, `full_name`, `department_id`, `email_address`, `cre
 (22, 'wahidah', 1, 'wahidah@test.com', '2026-11-05 07:02:20', 4),
 (23, 'said', 11, 'said@test.com', '2026-11-05 07:02:53', 3),
 (24, 'kimi', 2, 'kimi@test.com', '2026-11-05 07:03:15', 2),
-(25, 'sharifah', 5, 'sharifah@test.com', '2026-11-05 07:03:46', 1);
+(25, 'sharifah', 5, 'sharifah@test.com', '2026-11-05 07:03:46', 1),
+(26, 'bella', 13, 'bella@test.com', '2026-11-06 02:46:15', 2);
 
 -- --------------------------------------------------------
 
@@ -173,7 +186,32 @@ INSERT INTO `supervisor` (`id`, `title`, `Supervisor_Name`, `department_id`) VAL
 (1, 'Dr', 'farahwahidah', 3),
 (2, 'Prof', 'Megat', 3),
 (3, 'Ms', 'Diyana', 3),
-(4, 'Prof', 'kamarul', 10);
+(4, 'Prof', 'kamarul', 10),
+(5, 'Dr', 'Faridah', 12);
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `users`
+--
+
+CREATE TABLE `users` (
+  `id` int(11) NOT NULL,
+  `username` varchar(50) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `first_name` varchar(50) DEFAULT NULL,
+  `last_name` varchar(50) DEFAULT NULL,
+  `is_active` tinyint(1) DEFAULT 1,
+  `created_at` timestamp NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `username`, `password_hash`, `first_name`, `last_name`, `is_active`, `created_at`, `updated_at`) VALUES
+(1, 'najihah', '$2y$12$R68PI6oPbOuT6Tdf6qmiFe5FAWmDe5fLyPfCIgPvcfWdS3.17JSP6', NULL, NULL, 1, '2026-11-11 03:08:14', '2026-11-11 03:08:14');
 
 --
 -- Indexes for dumped tables
@@ -216,6 +254,13 @@ ALTER TABLE `supervisor`
   ADD KEY `department_id` (`department_id`);
 
 --
+-- Indexes for table `users`
+--
+ALTER TABLE `users`
+  ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `username` (`username`);
+
+--
 -- AUTO_INCREMENT for dumped tables
 --
 
@@ -223,31 +268,37 @@ ALTER TABLE `supervisor`
 -- AUTO_INCREMENT for table `analytical_instrument`
 --
 ALTER TABLE `analytical_instrument`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=10;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT for table `department`
 --
 ALTER TABLE `department`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT for table `instrument_usage`
 --
 ALTER TABLE `instrument_usage`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=24;
 
 --
 -- AUTO_INCREMENT for table `student`
 --
 ALTER TABLE `student`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT for table `supervisor`
 --
 ALTER TABLE `supervisor`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
+
+--
+-- AUTO_INCREMENT for table `users`
+--
+ALTER TABLE `users`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Constraints for dumped tables
