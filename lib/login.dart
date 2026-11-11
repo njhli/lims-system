@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'call/auth_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -16,21 +17,26 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController passwordController =
       TextEditingController();
 
-  void login() {
-    if (_formKey.currentState!.validate()) {
-      if (usernameController.text == "admin" &&
-          passwordController.text == "1234") {
-        Navigator.pushReplacementNamed(context, '/main');
-      } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              "Invalid username or password",
-            ),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+  Future<void> login() async {
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) {
+      return;
+    }
+    try {
+      await AuthService.login(usernameController.text, passwordController.text);
+      if (!mounted) return;
+      Navigator.pushReplacementNamed(context, '/main');
+    } catch (error) {
+      if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          error.toString().replaceFirst('Exception: ', ''),
+        ),
+        backgroundColor: Colors.red,
+      ),
+    );
     }
   }
 
@@ -144,10 +150,10 @@ class _LoginPageState extends State<LoginPage> {
 
                       SizedBox(
                         width: double.infinity,
-
-                        child: ElevatedButton(
+                        child: Column(
+                          children:[
+                            ElevatedButton(
                           onPressed: login,
-
                           style: ElevatedButton.styleFrom(
                             backgroundColor:
                                 Colors.indigo,
@@ -156,14 +162,20 @@ class _LoginPageState extends State<LoginPage> {
                               vertical: 14,
                             ),
                           ),
-
                           child: const Text(
                             "Login",
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 16,),
                             ),
                           ),
+                          TextButton(
+                          onPressed: (){
+                            Navigator.pushNamed(context, '/register');
+                          },
+                          child: const Text('Please register'),
                         ),
+                        ],),
+
                       ),
 
                       const SizedBox(height: 15),

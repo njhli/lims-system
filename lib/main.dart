@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'login.dart';
 import 'column.dart';
+import 'register.dart';
 
 void main() {
   runApp(const InstrumentManagementApp());
@@ -21,6 +22,7 @@ class InstrumentManagementApp extends StatelessWidget {
       initialRoute: '/login',
       routes: {
         '/login': (context) => const LoginPage(),
+        '/register': (context) => const RegisterPage(),
         '/main': (context) => const ColumnPage(),
       },
     );
