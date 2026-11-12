@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 class StudentService {
   static const String baseUrl =
-      'http://localhost/instrument_api';
+      'http://10.163.25.121/instrument_api';
 
   static Future<List<Map<String, dynamic>>>
       getStudents() async {
