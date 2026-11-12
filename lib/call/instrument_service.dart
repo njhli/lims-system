@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class InstrumentService {
-  static const String baseUrl = 'https://marshall-piece-bags-complications.trycloudflare.com';
+  static const String baseUrl = 'https://knights-victorian-possess-dividend.trycloudflare.com';
 
   // Ambil semua instrument daripada MySQL
   static Future<List<Map<String, dynamic>>> getInstruments() async {
