@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AuthService {
-  static const String baseUrl = 'http://172.20.10.7/instrument_api';
+  static const String baseUrl = 'https://marshall-piece-bags-complications.trycloudflare.com';
 
   static Future<void> _send(
     String endpoint,

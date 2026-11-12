@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 
 class UsageService {
   static const String baseUrl =
-      'http://172.20.10.7/instrument_api';
+      'https://marshall-piece-bags-complications.trycloudflare.com';
 
   static Future<List<Map<String, dynamic>>> 
       getUsageRecords() async {
