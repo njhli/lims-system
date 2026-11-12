@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class SupervisorService {
-  static const String baseUrl = 'http://10.163.25.121/instrument_api';
+  static const String baseUrl = 'http://172.20.10.7/instrument_api';
 
   static Future<List<Map<String, dynamic>>> getSupervisors() async {
     try {
