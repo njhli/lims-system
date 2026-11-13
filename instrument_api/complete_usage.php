@@ -9,6 +9,7 @@ if ($_SERVER["REQUEST_METHOD"] === "OPTIONS") {
     exit();
 }
 
+require_once __DIR__ . '/config/cors.php';
 require_once __DIR__ . "/db.php";
 date_default_timezone_set("Asia/Kuala_Lumpur");
 

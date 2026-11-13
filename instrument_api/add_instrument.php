@@ -10,6 +10,7 @@ if ($_SERVER["REQUEST_METHOD"] == "OPTIONS") {
     exit();
 }
 
+require_once __DIR__ . '/config/cors.php';
 require_once "db.php";
 
 if ($_SERVER["REQUEST_METHOD"] != "POST") {

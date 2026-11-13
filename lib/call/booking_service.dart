@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class BookingService {
-  static const String baseUrl = 'http://localhost/instrument_api';
+  static const String baseUrl = 'https://butter-shaped-nancy-met.trycloudflare.com';
 
   static Future<List<Map<String, dynamic>>> getBookings() async {
     try {
