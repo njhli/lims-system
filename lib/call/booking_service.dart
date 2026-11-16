@@ -43,7 +43,6 @@ class BookingService {
       }
 
       final dynamic responseData = decodedResponse['data'];
-
       if (responseData == null) {
         return <Map<String, dynamic>>[];
       }

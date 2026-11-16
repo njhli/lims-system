@@ -21,8 +21,7 @@ class SupervisorService {
 
       if (response.statusCode != 200 || decodedResponse['success'] != true) {
         throw Exception(
-          decodedResponse['message']?.toString() ??
-              'Unable to retrieve supervisors.',
+          decodedResponse['message']?.toString() ?? 'Unable to retrieve supervisors.',
         );
       }
 

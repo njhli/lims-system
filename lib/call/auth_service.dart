@@ -34,7 +34,6 @@ class AuthService {
       );
     }
   }
-
   static Future<void> login(String username, String password) {
     return _send('login.php', username, password);
   }
