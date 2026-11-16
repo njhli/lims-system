@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'dart:html' as html;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../call/usage_service.dart';
 
@@ -207,7 +207,15 @@ Future<void> showReportOptions() async {
       'year': selection['year'].toString(),
     },
   );
-  html.window.open(reportUri.toString(), '_blank');
+  final bool opened = await launchUrl(
+    reportUri,
+    mode: LaunchMode.externalApplication,
+  );
+  if (!opened && mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Could not open the report.')),
+    );
+  }
 }
 
   String valueOf(Map<String, dynamic> record, String key) {

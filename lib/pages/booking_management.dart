@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../call/booking_service.dart';
 import '../forms/frmbooking.dart';
-import 'dart:html' as html;
 import '../call/usage_service.dart';
 
 class BookingManagementPage extends StatefulWidget {
@@ -284,7 +284,15 @@ Future<void> showReportOptions() async {
       'year': selection['year'].toString(),
     },
   );
-  html.window.open(reportUri.toString(), '_blank');
+  final bool opened = await launchUrl(
+    reportUri,
+    mode: LaunchMode.externalApplication,
+  );
+  if (!opened && mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Could not open the report.')),
+    );
+  }
 }
 
   String getValue(Map<String, dynamic> booking, String key) {
