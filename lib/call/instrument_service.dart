@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 class InstrumentService {
 
-  static const String baseUrl = 'http://localhost/instrument_api';
+  static const String baseUrl = 'https://organic-passengers-ash-alexandria.trycloudflare.com';
 
   // Ambil semua instrument daripada MySQL
   static Future<List<Map<String, dynamic>>> getInstruments() async {

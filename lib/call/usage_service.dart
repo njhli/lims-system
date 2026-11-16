@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 class UsageService {
 
   static const String baseUrl =
-      'http://localhost/instrument_api';
+      'https://organic-passengers-ash-alexandria.trycloudflare.com';
 
 
   static Future<List<Map<String, dynamic>>> 
