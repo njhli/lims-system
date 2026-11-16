@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 class StudentService {
 
   static const String baseUrl =
-      'https://patent-syracuse-highlight-positions.trycloudflare.com';
+      'https://accept-aspect-matrix-counter.trycloudflare.com';
 
   static Future<List<Map<String, dynamic>>>
       getStudents() async {

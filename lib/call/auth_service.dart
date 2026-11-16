@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 
 class AuthService {
 
-  static const String baseUrl = 'https://patent-syracuse-highlight-positions.trycloudflare.com';
+  static const String baseUrl = 'https://accept-aspect-matrix-counter.trycloudflare.com';
 
   static Future<void> _send(
     String endpoint,

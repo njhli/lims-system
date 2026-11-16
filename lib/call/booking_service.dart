@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 
 class BookingService {
 
-  static const String baseUrl = 'https://patent-syracuse-highlight-positions.trycloudflare.com';
+  static const String baseUrl = 'https://accept-aspect-matrix-counter.trycloudflare.com';
 
   static Future<List<Map<String, dynamic>>> getBookings() async {
     try {
