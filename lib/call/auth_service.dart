@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AuthService {
+
   static const String baseUrl = 'http://localhost/instrument_api';
 
   static Future<void> _send(

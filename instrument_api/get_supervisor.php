@@ -19,7 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "GET") {
     ]);
     exit();
 }
-
+require_once __DIR__ . '/config/cors.php';
 require_once __DIR__ . "/db.php";
 
 $sql = "SELECT
