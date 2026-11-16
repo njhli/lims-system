@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'package:printing/printing.dart';
+//import 'package:pdf/widgets.dart' as pw;
+//import 'package:printing/printing.dart';
 
 import '../call/instrument_service.dart';
 import '../forms/frminstrument.dart';
